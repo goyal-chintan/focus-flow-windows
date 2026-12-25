@@ -1,0 +1,86 @@
+name: Build & Package Windows
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Typecheck & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  package-windows:
+    name: Build Windows Installers (.exe / .msi)
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate Windows .ico from icon.png
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "build/icon.ico")) {
+            Add-Type -AssemblyName System.Drawing
+            $bmp = [System.Drawing.Bitmap]::FromFile((Resolve-Path "build/icon.png"))
+            $resized = New-Object System.Drawing.Bitmap $bmp, (New-Object System.Drawing.Size 256, 256)
+            $iconHandle = $resized.GetHicon()
+            $icon = [System.Drawing.Icon]::FromHandle($iconHandle)
+            $fs = New-Object System.IO.FileStream ((Resolve-Path "build").Path + "\icon.ico"), ([System.IO.FileMode]::Create)
+            $icon.Save($fs)
+            $fs.Close()
+            $icon.Dispose()
+            $resized.Dispose()
+            $bmp.Dispose()
+          }
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run unit tests
+        run: npm test
+      - name: Build renderer & main process
+        run: npm run build
+      - name: Package NSIS (.exe) & MSI (.msi) installers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win nsis msi --publish never
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusFlow-Windows-Installers
+          path: |
+            release/*.exe
+            release/*.msi
+            release/*.blockmap
+            release/latest.yml
+          retention-days: 30
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*.exe
+            release/*.msi
+            release/*.blockmap
+            release/latest.yml
+          generate_release_notes: true

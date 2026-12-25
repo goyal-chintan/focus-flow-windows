@@ -1,0 +1,51 @@
+appId: com.focusflow.windows
+productName: FocusFlow
+copyright: Copyright © 2026 FocusFlow
+directories:
+  buildResources: build
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - resources/**/*
+  - package.json
+  - node_modules/sql.js/dist/sql-wasm.wasm
+extraResources:
+  - from: resources/
+    to: resources/
+    filter:
+      - "**/*"
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - arm64
+    - target: msi
+      arch:
+        - x64
+  icon: build/icon.png
+  publisherName: FocusFlow
+  requestedExecutionLevel: asInvoker
+  artifactName: "${productName}-Setup-${version}-${arch}.${ext}"
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: FocusFlow
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+msi:
+  oneClick: false
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: FocusFlow
+  artifactName: "${productName}-${version}-${arch}.msi"
+publish:
+  provider: github
+  owner: goyal-chintan
+  repo: focus-flow-windows
