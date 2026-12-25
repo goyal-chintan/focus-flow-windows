@@ -221,8 +221,13 @@ export class TimerController {
   }
 
   extendSession(additionalSeconds: number): LiveTimerSnapshot {
-    this.plannedDurationSeconds += Math.max(60, additionalSeconds);
-    if (this.state === 'overtime') {
+    const elapsed = this.getSnapshot().elapsedActiveSeconds;
+    const minAllowed = Math.max(MIN_SESSION_SECONDS, Math.ceil(elapsed + 60));
+    this.plannedDurationSeconds = Math.max(
+      minAllowed,
+      Math.min(180 * 60, this.plannedDurationSeconds + additionalSeconds)
+    );
+    if (this.state === 'overtime' && this.plannedDurationSeconds > elapsed) {
       this.state = this.sessionType === 'focus' ? 'focusing' : 'break';
     }
     const snap = this.getSnapshot();

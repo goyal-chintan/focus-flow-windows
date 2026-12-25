@@ -221,6 +221,22 @@ function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   }
 }
 
+function resolveSqlWasmPath(): string | null {
+  const resourcesPath = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath || '';
+  const candidates = [
+    path.join(resourcesPath, 'app.asar.unpacked', 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm'),
+    path.join(resourcesPath, 'sql-wasm.wasm'),
+    path.join(__dirname, '..', '..', '..', 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm'),
+    path.join(process.cwd(), 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm'),
+  ];
+  for (const candidate of candidates) {
+    if (candidate && fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 export class FocusDatabase {
   private db!: Database;
   private dbPath: string | null;
@@ -233,7 +249,14 @@ export class FocusDatabase {
 
   async init(): Promise<void> {
     if (this.initialized) return;
-    this.SQL = await initSqlJs();
+    const wasmPath = resolveSqlWasmPath();
+    this.SQL = await initSqlJs(
+      wasmPath
+        ? {
+            locateFile: () => wasmPath,
+          }
+        : undefined
+    );
 
     if (this.dbPath && fs.existsSync(this.dbPath)) {
       const buf = fs.readFileSync(this.dbPath);

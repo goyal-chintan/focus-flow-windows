@@ -13,18 +13,18 @@
 
 :root {
   color-scheme: dark;
-  --ff-bg: #0b0f17;
-  --ff-bg-elevated: rgba(15, 22, 34, 0.82);
-  --ff-surface-row: rgba(255, 255, 255, 0.04);
-  --ff-surface-hover: rgba(255, 255, 255, 0.075);
-  --ff-border: rgba(255, 255, 255, 0.08);
-  --ff-text: #f1f5f9;
-  --ff-text-muted: #94a3b8;
-  --ff-accent: #3e90ff;
-  --ff-accent-soft: rgba(62, 144, 255, 0.16);
-  --ff-mint: #5ed4a0;
-  --ff-amber: #ffc07a;
-  --ff-coral: #ffb4a8;
+  --ff-bg: #07090d;
+  --ff-bg-elevated: rgba(13, 16, 22, 0.92);
+  --ff-surface-row: rgba(255, 255, 255, 0.035);
+  --ff-surface-hover: rgba(255, 255, 255, 0.068);
+  --ff-border: rgba(255, 255, 255, 0.075);
+  --ff-text: #f3f4f6;
+  --ff-text-muted: #8b92a0;
+  --ff-accent: #4c95ff;
+  --ff-accent-soft: rgba(76, 149, 255, 0.14);
+  --ff-mint: #4cd495;
+  --ff-amber: #f5b942;
+  --ff-coral: #f06d68;
 }
 
 html.light {
@@ -68,9 +68,21 @@ body,
 }
 
 .ff-glass-shell {
-  background: radial-gradient(circle at top left, rgba(62, 144, 255, 0.11), transparent 45%),
-    radial-gradient(circle at bottom right, rgba(94, 212, 160, 0.07), transparent 45%),
+  background: radial-gradient(circle at 20% 0%, rgba(76, 149, 255, 0.075), transparent 42%),
+    radial-gradient(circle at 85% 100%, rgba(76, 212, 149, 0.045), transparent 42%),
     var(--ff-bg);
+}
+
+.ff-btn-pause {
+  background: linear-gradient(180deg, #f7ca62 0%, #e5a32a 100%);
+  color: #161002;
+  box-shadow: 0 6px 20px -6px rgba(245, 185, 66, 0.45);
+}
+
+.ff-btn-stop {
+  background: linear-gradient(180deg, #f37d79 0%, #dd5350 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 20px -6px rgba(240, 109, 104, 0.45);
 }
 
 .ff-glass-panel {

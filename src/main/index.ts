@@ -87,7 +87,7 @@ function createPopoverWindow(): BrowserWindow {
     skipTaskbar: true,
     alwaysOnTop: true,
     transparent: !isWin,
-    backgroundColor: isWin ? '#0c1018' : '#00000000',
+    backgroundColor: isWin ? '#07090d' : '#00000000',
     ...(isWin ? { backgroundMaterial: 'mica' as const } : {}),
     webPreferences: {
       preload: getPreloadPath(),
@@ -124,14 +124,14 @@ function createCompanionWindow(initialTab = 'today'): BrowserWindow {
     ...(isWin
       ? {
           titleBarOverlay: {
-            color: '#0b0f17',
+            color: '#07090d',
             symbolColor: '#e2e8f0',
             height: 36,
           },
           backgroundMaterial: 'mica' as const,
         }
       : {}),
-    backgroundColor: '#0b0f17',
+    backgroundColor: '#07090d',
     icon: getResourcePath('tray-icon.png'),
     webPreferences: {
       preload: getPreloadPath(),

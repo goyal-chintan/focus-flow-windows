@@ -85,41 +85,78 @@ export function TodayView({ api, data, timer }: TodayViewProps) {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Header Row */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Today</h1>
-          <p className="mt-0.5 text-xs text-[var(--ff-text-muted)]">
-            {new Date().toLocaleDateString('en-US', {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric',
-            })}
-            {timer.screenShare.isSharing && (
-              <span className="ml-2 rounded-full bg-[var(--ff-amber)]/15 px-2 py-0.5 text-[10px] text-[var(--ff-amber)]">
-                Screen share suppression active
+      {/* Header Row — matches macOS FocusFlow Today layout */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-light tracking-tight">
+              <span className="font-semibold">Today,</span>{' '}
+              <span className="text-[var(--ff-text-muted)]">
+                {new Date().toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'long',
+                })}
               </span>
-            )}
-          </p>
+            </h1>
+            <p className="mt-1 text-xs text-[var(--ff-text-muted)]">
+              {todaySessions.length > 0
+                ? `You protected ${todaySessions.length} important block${todaySessions.length === 1 ? '' : 's'} today`
+                : 'Start a block below to begin protecting your day.'}
+              {timer.screenShare.isSharing && (
+                <span className="ml-2 rounded-full bg-[var(--ff-amber)]/15 px-2 py-0.5 text-[10px] text-[var(--ff-amber)]">
+                  Screen share suppression active
+                </span>
+              )}
+            </p>
+          </div>
+          <div className="ff-tabular text-xs text-[var(--ff-text-muted)]">
+            {formatFocusDuration(analytics.todayFocusSeconds)} /{' '}
+            {formatFocusDuration(analytics.dailyGoalTargetSeconds)}
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="ff-glass-panel rounded-xl px-4 py-2.5 text-right">
-            <div className="text-[10px] font-medium uppercase tracking-wider text-[var(--ff-text-muted)]">
-              Today’s Focus
+
+        {/* Linear Goal Progress Bar */}
+        <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/8">
+          <div
+            className="h-full rounded-full bg-[var(--ff-accent)] transition-all duration-700"
+            style={{ width: `${Math.min(100, Math.round(analytics.dailyGoalProgressRatio * 100))}%` }}
+          />
+        </div>
+
+        {/* 4-Card Bento Summary Row */}
+        <div className="grid grid-cols-2 gap-3 pt-1 lg:grid-cols-4">
+          <div className="ff-glass-panel rounded-2xl p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ff-text-muted)]">
+              Earned Blocks
             </div>
-            <div className="ff-tabular text-lg font-semibold">
-              {formatFocusDuration(analytics.todayFocusSeconds)}{' '}
-              <span className="text-xs font-normal text-[var(--ff-text-muted)]">
-                / {formatFocusDuration(analytics.dailyGoalTargetSeconds)}
-              </span>
+            <div className="ff-tabular mt-1.5 text-xl font-bold text-[var(--ff-mint)]">
+              {todaySessions.filter((s) => s.completed).length}
             </div>
           </div>
-          <div className="ff-glass-panel rounded-xl px-4 py-2.5 text-right">
-            <div className="text-[10px] font-medium uppercase tracking-wider text-[var(--ff-text-muted)]">
+          <div className="ff-glass-panel rounded-2xl p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ff-text-muted)]">
+              Important Work
+            </div>
+            <div className="ff-tabular mt-1.5 text-xl font-bold text-[var(--ff-accent)]">
+              {formatFocusDuration(analytics.todayOwnWorkSeconds || analytics.todayFocusSeconds)}
+            </div>
+          </div>
+          <div className="ff-glass-panel rounded-2xl p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ff-text-muted)]">
               Streak
             </div>
-            <div className="ff-tabular text-lg font-semibold text-[var(--ff-mint)]">
+            <div className="ff-tabular mt-1.5 text-xl font-bold text-[var(--ff-amber)]">
               {analytics.currentStreakDays}d
+            </div>
+          </div>
+          <div className="ff-glass-panel rounded-2xl p-4">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ff-text-muted)]">
+              Goal Runway
+            </div>
+            <div className="ff-tabular mt-1.5 text-xl font-bold">
+              {analytics.dailyGoalProgressRatio >= 1
+                ? 'Goal met'
+                : `${Math.round(analytics.dailyGoalProgressRatio * 100)}%`}
             </div>
           </div>
         </div>
